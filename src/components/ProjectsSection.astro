@@ -1,0 +1,66 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+import { getCollection } from 'astro:content';
+import MotionCard from './MotionCard.tsx';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const projects = await getCollection('projects');
+const sorted = projects.sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+---
+
+<section id="projects" class="border-t border-[var(--border-color)] py-20">
+  <div class="mx-auto max-w-5xl px-6">
+    <h2 class="mb-12 text-2xl text-[var(--text-primary)]">{tr.projects.title}</h2>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {sorted.map((project) => {
+        const title = lang === 'zh' ? (project.data.titleZh ?? project.data.title) : project.data.title;
+        const desc = lang === 'zh' ? (project.data.descriptionZh ?? project.data.description) : project.data.description;
+        return (
+          <MotionCard
+            client:load
+            href={`/${lang}/project/${project.slug}`}
+            className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-white/60 backdrop-blur-md dark:bg-zinc-800/60 hover:border-[var(--color-brand-muted)]"
+          >
+            <div class="aspect-video w-full overflow-hidden bg-[var(--color-brand-muted)]">
+              {project.data.cover ? (
+                <img
+                  src={project.data.cover}
+                  alt={project.data.coverAlt ?? title}
+                  class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div class="flex h-full w-full items-center justify-center text-2xl text-[var(--color-brand)]/50">
+                  {title.slice(0, 2)}
+                </div>
+              )}
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <h3 class="font-medium text-[var(--text-primary)] group-hover:text-[var(--color-brand)]">
+                {title}
+              </h3>
+              {desc && (
+                <p class="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">{desc}</p>
+              )}
+              {project.data.tags && project.data.tags.length > 0 && (
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  {project.data.tags.map((tag) => (
+                    <span class="rounded bg-[var(--color-brand-muted)] px-2 py-0.5 text-xs text-[var(--color-brand)]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </MotionCard>
+        );
+      })}
+    </div>
+  </div>
+</section>

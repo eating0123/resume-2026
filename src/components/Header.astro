@@ -1,0 +1,150 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+import MotionButton from './MotionButton.tsx';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const base = lang === 'zh' ? '/zh' : '/en';
+---
+
+<header
+  class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--border-color)]/80 bg-white/40 backdrop-blur-xl backdrop-saturate-150 dark:bg-zinc-900/40"
+>
+  <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4" aria-label="Main">
+    <a href={`${base}#hero`} class="site-name flex items-center gap-3 text-lg font-semibold tracking-tight text-[var(--color-brand)]">
+      <!-- 导航栏小头像：把照片放到 public/nav-avatar.jpg -->
+      <img
+        src="/nav-avatar.jpg"
+        alt=""
+        class="h-8 w-8 flex-shrink-0 rounded-full object-cover"
+        width="32"
+        height="32"
+      />
+      {"Eating's World"}
+    </a>
+
+    <ul class="flex items-center gap-6 text-sm font-bold text-[var(--text-secondary)]" id="nav-links">
+      <li><a href={`${base}#hero`} class="nav-link hover:text-[var(--text-primary)]" data-section="hero">{tr.nav.hero}</a></li>
+      <li><a href={`${base}#resume`} class="nav-link hover:text-[var(--text-primary)]" data-section="resume">{tr.nav.resume}</a></li>
+      <li><a href={`${base}#experience`} class="nav-link hover:text-[var(--text-primary)]" data-section="experience">{tr.nav.experience}</a></li>
+      <li><a href={`${base}#projects`} class="nav-link hover:text-[var(--text-primary)]" data-section="projects">{tr.nav.projects}</a></li>
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <!-- 语言切换 -->
+      <div class="flex rounded-lg border border-[var(--border-color)] p-0.5">
+        <a
+          href="/en/"
+          class:list={[lang === 'en' ? 'bg-[var(--color-brand-muted)] text-[var(--color-brand)]' : 'text-[var(--text-secondary)]', 'btn-tap rounded-md px-2.5 py-1 text-sm']}
+        >
+          EN
+        </a>
+        <a
+          href="/zh/"
+          class:list={[lang === 'zh' ? 'bg-[var(--color-brand-muted)] text-[var(--color-brand)]' : 'text-[var(--text-secondary)]', 'btn-tap rounded-md px-2.5 py-1 text-sm']}
+        >
+          中
+        </a>
+      </div>
+
+      <!-- 深色/浅色模式 -->
+      <MotionButton
+        client:load
+        id="theme-toggle"
+        class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)]"
+        aria-label="Toggle dark mode"
+      >
+        <span class="dark:hidden" aria-hidden="true">🌙</span>
+        <span class="hidden dark:inline" aria-hidden="true">☀️</span>
+      </MotionButton>
+
+      <!-- 搜索 -->
+      <MotionButton
+        client:load
+        id="search-open"
+        class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)]"
+        aria-label="Open search"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </MotionButton>
+    </div>
+  </nav>
+</header>
+
+<script>
+  (function () {
+    const themeToggle = document.getElementById('theme-toggle');
+    if (!themeToggle) return;
+
+    const html = document.documentElement;
+    const key = 'portfolio-theme';
+
+    function getTheme(): 'dark' | 'light' {
+      const stored = localStorage.getItem(key) as 'dark' | 'light' | null;
+      if (stored) return stored;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function setTheme(theme: 'dark' | 'light') {
+      localStorage.setItem(key, theme);
+      if (theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const next = html.classList.contains('dark') ? 'light' : 'dark';
+      setTheme(next);
+    });
+
+    const theme = getTheme();
+    setTheme(theme);
+  })();
+</script>
+
+<script>
+  (function () {
+    const sectionIds = ['hero', 'resume', 'experience', 'projects'];
+    const links = document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-section]');
+    if (!links.length) return;
+
+    const ratios: Record<string, number> = {};
+    sectionIds.forEach((id) => {
+      ratios[id] = id === 'hero' ? 1 : 0;
+    });
+    function setActiveSection() {
+      const best = sectionIds.reduce<{ id: string; ratio: number }>(
+        (acc, id) => ((ratios[id] ?? 0) > acc.ratio ? { id, ratio: ratios[id] ?? 0 } : acc),
+        { id: '', ratio: 0 }
+      );
+      links.forEach((l) => {
+        const isActive = l.dataset.section === best.id;
+        l.classList.toggle('!text-[var(--color-brand)]', isActive);
+        if (isActive) l.setAttribute('aria-current', 'true');
+        else l.removeAttribute('aria-current');
+      });
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          ratios[entry.target.id] = entry.intersectionRatio;
+        });
+        setActiveSection();
+      },
+      { rootMargin: '-15% 0px -70% 0px', threshold: [0, 0.01, 0.1, 0.5, 1] }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    setActiveSection();
+  })();
+</script>

@@ -1,0 +1,177 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const placeholder = lang === 'zh' ? '搜索简历、经历、项目…' : 'Search resume, experience, projects…';
+const emptyHint = lang === 'zh' ? '输入关键词搜索' : 'Type to search';
+const noResults = lang === 'zh' ? '未找到相关结果' : 'No results found';
+---
+
+<div
+  id="search-modal"
+  class="fixed inset-0 z-[100] hidden bg-black/50 backdrop-blur-sm"
+  aria-hidden="true"
+  aria-modal="true"
+  role="dialog"
+  aria-label={lang === 'zh' ? '搜索' : 'Search'}
+>
+  <div
+    class="mx-auto mt-[10vh] max-w-xl rounded-xl border border-[var(--border-color)] bg-[var(--bg-elevated)] p-4 shadow-xl"
+    role="document"
+  >
+    <div class="flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-page)] px-3 py-2">
+      <svg class="h-5 w-5 flex-shrink-0 text-[var(--text-secondary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input
+        type="search"
+        id="search-input"
+        class="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none"
+        placeholder={placeholder}
+        autocomplete="off"
+        aria-label={placeholder}
+      />
+      <kbd class="hidden rounded border border-[var(--border-color)] px-2 py-0.5 text-xs text-[var(--text-secondary)] sm:inline">Esc</kbd>
+    </div>
+
+    <div
+      id="search-results"
+      class="mt-3 max-h-[60vh] overflow-y-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-page)]"
+      role="listbox"
+      aria-label={lang === 'zh' ? '搜索结果' : 'Search results'}
+    >
+      <p id="search-results-hint" class="p-4 text-center text-sm text-[var(--text-secondary)]">
+        {emptyHint}
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import Fuse from 'fuse.js';
+
+  (function () {
+    const openBtn = document.getElementById('search-open');
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('search-input');
+    const resultsContainer = document.getElementById('search-results');
+    const hintEl = document.getElementById('search-results-hint');
+
+    function getLang() {
+      const htmlLang = document.documentElement.getAttribute('lang') || '';
+      return htmlLang.startsWith('zh') ? 'zh' : 'en';
+    }
+
+    function getIndex() {
+      const idx = (window as unknown as { __SEARCH_INDEX__?: unknown[] }).__SEARCH_INDEX__;
+      return Array.isArray(idx) ? idx : [];
+    }
+
+    function getFuse() {
+      const index = getIndex();
+      return new Fuse(index, {
+        keys: [
+          { name: 'titleEn', weight: 0.4 },
+          { name: 'titleZh', weight: 0.4 },
+          { name: 'snippetEn', weight: 0.1 },
+          { name: 'snippetZh', weight: 0.1 },
+        ],
+        threshold: 0.4,
+        includeScore: true,
+      });
+    }
+
+    function renderResults(results: { item: Record<string, string> }[], lang: string) {
+      if (!resultsContainer || !hintEl) return;
+      hintEl.remove();
+      while (resultsContainer.firstChild) resultsContainer.removeChild(resultsContainer.firstChild);
+      if (results.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'p-4 text-center text-sm text-[var(--text-secondary)]';
+        p.textContent = lang === 'zh' ? '未找到相关结果' : 'No results found';
+        resultsContainer.appendChild(p);
+        return;
+      }
+      const titleKey = lang === 'zh' ? 'titleZh' : 'titleEn';
+      const typeKey = lang === 'zh' ? 'typeLabelZh' : 'typeLabelEn';
+      const urlKey = lang === 'zh' ? 'urlZh' : 'urlEn';
+      results.forEach(function (r) {
+        const item = r.item;
+        const a = document.createElement('a');
+        a.href = item[urlKey];
+        a.className = 'search-result-item block border-b border-[var(--border-color)] px-4 py-3 last:border-b-0 hover:bg-[var(--color-brand-muted)] focus:bg-[var(--color-brand-muted)] focus:outline-none';
+        a.setAttribute('role', 'option');
+        const title = document.createElement('span');
+        title.className = 'block font-medium text-[var(--text-primary)]';
+        title.textContent = item[titleKey] || item.titleEn;
+        const meta = document.createElement('span');
+        meta.className = 'block text-xs text-[var(--text-secondary)] mt-0.5';
+        meta.textContent = item[typeKey];
+        a.appendChild(title);
+        a.appendChild(meta);
+        resultsContainer.appendChild(a);
+      });
+    }
+
+    function runSearch(query: string) {
+      const lang = getLang();
+      const index = getIndex();
+      if (!index.length) return;
+      if (!query.trim()) {
+        if (hintEl && resultsContainer) {
+          while (resultsContainer.firstChild) resultsContainer.removeChild(resultsContainer.firstChild);
+          resultsContainer.appendChild(hintEl);
+          hintEl.textContent = lang === 'zh' ? '输入关键词搜索' : 'Type to search';
+        }
+        return;
+      }
+      const fuse = getFuse();
+      const results = fuse.search(query).slice(0, 10);
+      renderResults(results, lang);
+    }
+
+    function open() {
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.setAttribute('aria-hidden', 'false');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      if (resultsContainer && hintEl) {
+        while (resultsContainer.firstChild) resultsContainer.removeChild(resultsContainer.firstChild);
+        resultsContainer.appendChild(hintEl);
+        hintEl.textContent = getLang() === 'zh' ? '输入关键词搜索' : 'Type to search';
+      }
+    }
+
+    function close() {
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.setAttribute('aria-hidden', 'true');
+      if (input) input.value = '';
+    }
+
+    if (openBtn) openBtn.addEventListener('click', open);
+    if (modal) modal.addEventListener('click', function (e) {
+      if (e.target === modal) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+    if (input) {
+      input.addEventListener('input', function () {
+        runSearch(input.value || '');
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+    }
+  })();
+</script>

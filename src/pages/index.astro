@@ -1,0 +1,19 @@
+---
+import { defaultLang } from '../data/i18n';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta http-equiv="refresh" content={`0;url=/${defaultLang}/`} />
+    <link rel="canonical" href={`/${defaultLang}/`} />
+    <title>Redirecting…</title>
+  </head>
+  <body>
+    <p>Redirecting to <a href={`/${defaultLang}/`}>/{defaultLang}/</a>…</p>
+    <script is:inline define:vars={{ target: `/${defaultLang}/` }}>
+      window.location.replace(target);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* ========== 本地字体（无 Google CDN，适配中国大陆访问） ========== */
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/500.css";
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+/* ========== 自定义主题：鼠尾草绿 / 青瓷色 极简风格 ========== */
+@theme {
+  /* 字体：标题 Serif，正文 Sans（全部本地 @fontsource） */
+  --font-heading: "Playfair Display", ui-serif, Georgia, serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* 鼠尾草绿 Sage - 主色（浅色模式） */
+  --color-sage-50: #f4f7f4;
+  --color-sage-100: #e8efe8;
+  --color-sage-200: #d1dfd1;
+  --color-sage-300: #acc4ac;
+  --color-sage-400: #82a382;
+  --color-sage-500: #628662;
+  --color-sage-600: #4d6b4d;
+  --color-sage-700: #3f563f;
+  --color-sage-800: #354735;
+  --color-sage-900: #2e3d2e;
+
+  /* 青瓷色 Celadon 点缀 */
+  --color-celadon-100: #e8f2eb;
+  --color-celadon-200: #cce4d4;
+  --color-celadon-300: #9fc9ad;
+  --color-celadon-500: #7ab892;
+
+  /* 语义化主色（供组件使用） */
+  --color-primary: var(--color-sage-600);
+  --color-primary-muted: var(--color-sage-200);
+  --color-accent: var(--color-celadon-500);
+
+  /* 中性灰（极简搭配） */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
+
+  /* 深色模式：深森林绿 / 炭灰 */
+  --color-forest-800: #1a2e1a;
+  --color-forest-900: #0f1a0f;
+  --color-charcoal-800: #1c1c1c;
+  --color-charcoal-900: #0d0d0d;
+}
+
+/* ========== 根级 CSS 变量（用于深色/浅色切换） ========== */
+:root {
+  --bg-page: #FAFAFA;
+  --bg-elevated: #ffffff;
+  --text-primary: var(--color-neutral-900);
+  --text-secondary: var(--color-neutral-600);
+  --border-color: var(--color-neutral-200);
+  --color-brand: var(--color-sage-600);
+  --color-brand-muted: var(--color-sage-100);
+  --grid-line: rgba(0, 0, 0, 0.03);
+}
+
+.dark {
+  --bg-page: var(--color-forest-900);
+  --bg-elevated: var(--color-forest-800);
+  --text-primary: var(--color-neutral-100);
+  --text-secondary: var(--color-neutral-400);
+  --border-color: var(--color-neutral-700);
+  --color-brand: var(--color-sage-400);
+  --color-brand-muted: var(--color-sage-800);
+  --grid-line: rgba(255, 255, 255, 0.04);
+}
+
+/* ========== 基础样式 ========== */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* Static subtle grid: 40px grid, radial fade at edges (Linear/Stripe doc style) */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 0%, transparent 72%);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* 标题：Serif 字体 + 加粗层级 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* 导航栏站点名：使用标题字体（Playfair Display，本地 @fontsource，大陆可访问） */
+.site-name {
+  font-family: var(--font-heading);
+}
+h1, h2, h3 {
+  font-weight: 700;
+}
+
+/* 中文版：使用系统字体栈，保证可读性（不用细体） */
+html[lang="zh-CN"] body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
+}
+html[lang="zh-CN"] h1,
+html[lang="zh-CN"] h2,
+html[lang="zh-CN"] h3,
+html[lang="zh-CN"] h4,
+html[lang="zh-CN"] h5,
+html[lang="zh-CN"] h6 {
+  font-family: "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
+}
+
+/* 导航链接：Scroll Spy 激活态颜色过渡 */
+.nav-link {
+  transition: color 0.2s ease;
+}
+
+/* 按钮/链接点击缩放（无 JS，纯 CSS） */
+.btn-tap {
+  transition: transform 0.15s ease;
+}
+.btn-tap:active {
+  transform: scale(0.98);
+}
+
+/* 选区颜色 */
+::selection {
+  background-color: var(--color-sage-200);
+  color: var(--color-sage-900);
+}
+
+.dark ::selection {
+  background-color: var(--color-sage-700);
+  color: var(--color-sage-100);
+}

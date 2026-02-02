@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Hero from '../../components/Hero.astro';
+import ResumeSection from '../../components/ResumeSection.astro';
+import ExperienceSection from '../../components/ExperienceSection.astro';
+import ProjectsSection from '../../components/ProjectsSection.astro';
+import MotionStaggerContainer from '../../components/MotionStaggerContainer.tsx';
+import type { Lang } from '../../data/i18n';
+import { defaultLang } from '../../data/i18n';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'zh' } },
+  ];
+}
+
+const { lang } = Astro.params;
+const currentLang = (lang === 'en' ? 'en' : 'zh') as Lang;
+---
+
+<Layout lang={currentLang}>
+  <MotionStaggerContainer client:load staggerDelay={0.1}>
+    <Hero lang={currentLang} />
+    <ResumeSection lang={currentLang} />
+    <ExperienceSection lang={currentLang} />
+    <ProjectsSection lang={currentLang} />
+  </MotionStaggerContainer>
+</Layout>

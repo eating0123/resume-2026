@@ -1,0 +1,150 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+import { getCollection } from 'astro:content';
+import type { Lang as LangType } from '../data/i18n';
+import ResumeCollapsibleCard from './ResumeCollapsibleCard.tsx';
+
+interface Props {
+  lang: LangType;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const resumeEntries = await getCollection('resume');
+const resume = resumeEntries.sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0))[0];
+---
+
+<section id="resume" class="border-t border-[var(--border-color)] py-20">
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="mb-8 flex items-center justify-between">
+      <h2 class="text-2xl text-[var(--text-primary)]">{tr.resume.title}</h2>
+      <a
+        href="#"
+        class="btn-tap rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--color-brand-muted)] hover:text-[var(--color-brand)]"
+      >
+        {tr.resume.downloadPdf}
+      </a>
+    </div>
+
+    <div class="max-h-[70vh] overflow-y-auto rounded-xl border border-[var(--border-color)] bg-white/60 backdrop-blur-md dark:bg-zinc-800/60 p-8 shadow-sm">
+      {resume ? (
+        <article class="resume-content space-y-8">
+          <!-- 1. Education: always visible, prominent -->
+          {resume.data.education && resume.data.education.length > 0 && (
+            <div>
+              <h3 class="mb-4 text-sm font-medium uppercase tracking-wider text-[var(--color-brand)]">
+                {tr.resume.education}
+              </h3>
+              <ul class="space-y-3">
+                {resume.data.education.map((edu) => {
+                  const degree = lang === 'en' ? (edu.degreeEn ?? edu.degree) : edu.degree;
+                  const school = lang === 'en' ? (edu.schoolEn ?? edu.school) : edu.school;
+                  const period = lang === 'en' ? (edu.periodEn ?? edu.period) : edu.period;
+                  const desc = lang === 'en' ? (edu.descriptionEn ?? edu.description) : edu.description;
+                  return (
+                    <li class="border-l-2 border-[var(--color-brand-muted)] pl-4">
+                      <p class="font-medium text-[var(--text-primary)]">{degree} · {school}</p>
+                      <p class="text-sm text-[var(--text-secondary)]">{period}</p>
+                      {desc && (
+                        <p class="mt-1 text-sm text-[var(--text-secondary)]">{desc}</p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          <!-- 2. Skills: always visible (above Honors & Campus) -->
+          {resume.data.skills && resume.data.skills.length > 0 && (
+            <div>
+              <h3 class="mb-4 text-sm font-medium uppercase tracking-wider text-[var(--color-brand)]">
+                {tr.resume.skills}
+              </h3>
+              <ul class="space-y-3">
+                {resume.data.skills.map((skill) => {
+                  const category = lang === 'en' ? (skill.categoryEn ?? skill.category) : skill.category;
+                  const items = lang === 'en' ? (skill.itemsEn ?? skill.items) : skill.items;
+                  return (
+                    <li>
+                      <p class="font-medium text-[var(--text-primary)]">{category}</p>
+                      <ul class="mt-1 flex flex-col gap-2 text-sm text-[var(--text-secondary)]">
+                        {items.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          <!-- 3. Honors & Campus Experience: side-by-side collapsible cards -->
+          {(resume.data.honors?.length ?? 0) > 0 || (resume.data.campus_experience?.length ?? 0) > 0 ? (
+            <div class="grid gap-4 sm:grid-cols-2">
+              {resume.data.honors && resume.data.honors.length > 0 && (
+                <ResumeCollapsibleCard
+                  client:load
+                  title={tr.resume.honors}
+                  badgeLabel={lang === 'zh' ? `${resume.data.honors.length} 项荣誉` : `${resume.data.honors.length} Awards`}
+                  clickToView={tr.resume.clickToView}
+                >
+                  <ul class="flex flex-wrap gap-1.5">
+                    {resume.data.honors.map((honor) => {
+                      const name = lang === 'en' ? (honor.nameEn ?? honor.name) : honor.name;
+                      const year = lang === 'en' ? (honor.yearEn ?? honor.year) : honor.year;
+                      return (
+                        <li>
+                          <span
+                            class="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand-muted)] bg-[var(--color-brand-muted)]/50 px-2.5 py-1 text-xs text-[var(--text-primary)]"
+                            aria-label={`${name}, ${year}`}
+                          >
+                            <span class="text-[var(--color-brand)]" aria-hidden="true">
+                              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                              </svg>
+                            </span>
+                            <span class="font-medium">{name}</span>
+                            <span class="text-[var(--text-secondary)]">· {year}</span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </ResumeCollapsibleCard>
+              )}
+              {resume.data.campus_experience && resume.data.campus_experience.length > 0 && (
+                <ResumeCollapsibleCard
+                  client:load
+                  title={tr.resume.campusExperience}
+                  badgeLabel={lang === 'zh' ? `${resume.data.campus_experience.length} 段经历` : `${resume.data.campus_experience.length} Roles`}
+                  clickToView={tr.resume.clickToView}
+                >
+                  <ul class="space-y-2">
+                    {resume.data.campus_experience.map((item) => {
+                      const role = lang === 'en' ? (item.roleEn ?? item.role) : item.role;
+                      const org = lang === 'en' ? (item.organizationEn ?? item.organization) : item.organization;
+                      const desc = lang === 'en' ? (item.descriptionEn ?? item.description) : item.description;
+                      return (
+                        <li class="rounded-lg border border-[var(--border-color)] bg-white/40 p-2.5 dark:bg-zinc-800/40">
+                          <p class="font-medium text-[var(--text-primary)] text-sm">
+                            {role} · {org}
+                          </p>
+                          <p class="mt-0.5 text-xs text-[var(--text-secondary)]">{desc}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </ResumeCollapsibleCard>
+              )}
+            </div>
+          ) : null}
+        </article>
+      ) : (
+        <p class="text-[var(--text-secondary)]">暂无简历内容，请在 src/content/resume 中添加。</p>
+      )}
+    </div>
+  </div>
+</section>

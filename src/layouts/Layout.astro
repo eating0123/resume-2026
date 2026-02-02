@@ -1,0 +1,44 @@
+---
+import type { Lang } from '../data/i18n';
+import { buildSearchIndex } from '../data/searchIndex';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+import AmbientBackground from '../components/AmbientBackground.astro';
+import '../styles/global.css';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+}
+
+const { lang, title = 'Wang Yiting | 王怡婷', description = 'Personal Portfolio' } = Astro.props;
+const isZh = lang === 'zh';
+const searchIndex = await buildSearchIndex();
+---
+
+<!doctype html>
+<html lang={isZh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen antialiased">
+    <AmbientBackground />
+    <Header lang={lang} />
+    <main>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <SearchModal lang={lang} />
+    <script define:vars={{ searchIndex }}>
+      window.__SEARCH_INDEX__ = searchIndex;
+    </script>
+  </body>
+</html>

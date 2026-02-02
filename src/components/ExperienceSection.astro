@@ -1,0 +1,143 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const experiences = await getCollection('experience');
+const sorted = experiences.sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const withContent = await Promise.all(
+  sorted.map(async (exp) => {
+    const { Content } = await exp.render();
+    return { exp, Content };
+  })
+);
+---
+
+<section id="experience" class="border-t border-[var(--border-color)] py-20">
+  <div class="mx-auto max-w-5xl px-6">
+    <h2 class="mb-12 text-2xl text-[var(--text-primary)]">{tr.experience.title}</h2>
+
+    <div class="space-y-0">
+      {withContent.map(({ exp, Content }) => {
+        const tags = lang === 'en' ? (exp.data.tagsEn ?? exp.data.tags) : exp.data.tags;
+        const summary = lang === 'en' ? (exp.data.summaryEn ?? exp.data.summary) : exp.data.summary;
+        return (
+          <details
+            id={`exp-${exp.slug}`}
+            class="group border-b border-[var(--border-color)] last:border-b-0 pb-12 last:pb-0"
+          >
+            <summary class="flex cursor-pointer list-none gap-6 items-start w-full [&::-webkit-details-marker]:hidden">
+              <!-- Column 1: Left Info (Date & Company only) -->
+              <div class="min-w-[180px] w-48 flex-shrink-0 text-right">
+                <p class="text-xs text-[var(--text-secondary)]">
+                  {exp.data.startDate} — {exp.data.endDate}
+                </p>
+                <p class="font-bold text-[var(--text-primary)] leading-tight mt-0.5">
+                  {lang === 'en' ? (exp.data.companyEn ?? exp.data.company) : exp.data.company}
+                </p>
+                <p class="text-sm text-[var(--color-brand)] mt-0.5">
+                  {lang === 'en' ? (exp.data.titleEn ?? exp.data.title) : exp.data.title}
+                </p>
+              </div>
+
+              <!-- Column 2: Timeline Axis (dot pulses on card hover) -->
+              <div class="relative flex flex-col items-center self-stretch flex-shrink-0">
+                <div
+                  class="absolute left-1/2 top-0 bottom-0 w-px -translate-x-px bg-[var(--border-color)]"
+                  aria-hidden="true"
+                />
+                <span
+                  class="exp-dot relative z-10 mt-1.5 h-4 w-4 flex-shrink-0 rounded-full border-2 border-[var(--color-brand)] bg-[var(--bg-elevated)] transition-all duration-200 group-hover:scale-110 group-hover:ring-2 group-hover:ring-[var(--color-brand)] group-hover:ring-offset-2 group-hover:ring-offset-[var(--bg-page)]"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <!-- Column 3: Right Card (tags + summary by default, chevron, expandable content) -->
+              <div class="flex-1 min-w-0 pt-0">
+                <div class="exp-card rounded-xl border border-[var(--border-color)] bg-white/60 shadow-sm backdrop-blur-md transition-all duration-200 hover:shadow-md dark:bg-zinc-800/60 dark:border-[var(--border-color)] group-open:border-[var(--color-brand-muted)] group-open:shadow-md">
+                  <div class="relative p-6">
+                    <!-- Tags inside card, above summary -->
+                    {tags && tags.length > 0 && (
+                      <div class="mb-3 flex flex-wrap gap-1.5">
+                        {tags.map((tag) => (
+                          <span class="rounded bg-[var(--color-brand-muted)] px-2 py-0.5 text-xs text-[var(--color-brand)]">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <!-- Collapsed: summary + chevron -->
+                    <div class="exp-collapsed flex items-start justify-between gap-4 transition-opacity duration-300 group-open:pointer-events-none group-open:absolute group-open:opacity-0">
+                      <p class="text-sm text-[var(--text-primary)] leading-relaxed">
+                        {summary ?? (lang === 'zh' ? '点击展开查看详情' : 'Click to expand for details')}
+                      </p>
+                      <span class="flex-shrink-0 text-[var(--text-secondary)] transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </span>
+                    </div>
+
+                    <!-- Expanded: details array (or body Content) -->
+                    <div class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-open:grid-rows-[1fr]">
+                      <div class="overflow-hidden">
+                        <div class="pt-2 border-t border-[var(--border-color)] mt-2 group-open:pt-4">
+                          <div class="prose prose-sm prose-neutral dark:prose-invert max-w-none text-[var(--text-primary)]">
+                            {(() => {
+                              const details = lang === 'en' ? (exp.data.detailsEn ?? exp.data.details) : (exp.data.details ?? exp.data.detailsEn);
+                              if (details && details.length > 0) {
+                                return (
+                                  <ul class="list-none space-y-3 pl-0">
+                                    {details.map((item) => {
+                                      const html = item.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                                      return (
+                                        <li class="text-sm leading-relaxed" set:html={html} />
+                                      );
+                                    })}
+                                  </ul>
+                                );
+                              }
+                              return <Content />;
+                            })()}
+                            {/* Project Highlight card (below details) */}
+                            {(() => {
+                              const ph = lang === 'en' ? (exp.data.projectHighlightEn ?? exp.data.projectHighlight) : (exp.data.projectHighlight ?? exp.data.projectHighlightEn);
+                              if (!ph || !ph.items?.length) return null;
+                              return (
+                                <div class="mt-4 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-800/50">
+                                  <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                                    <span class="font-bold text-[var(--color-brand)]">{ph.title}</span>
+                                    <span class="text-xs text-[var(--text-secondary)]">{ph.period}</span>
+                                  </div>
+                                  <ul class="list-disc space-y-2 pl-5 text-sm text-[var(--text-primary)]">
+                                    {ph.items.map((item) => {
+                                      const html = item.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                                      return (
+                                        <li class="leading-relaxed" set:html={html} />
+                                      );
+                                    })}
+                                  </ul>
+                                </div>
+                              );
+                            })()}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </summary>
+          </details>
+        );
+      })}
+    </div>
+  </div>
+</section>

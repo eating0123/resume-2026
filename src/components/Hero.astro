@@ -1,0 +1,101 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+
+// 「最新尝试」：来自下方「项目」区块，在项目 .md 里设 featured: true 即可出现在这里
+const projects = await getCollection('projects');
+const featuredList = projects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => (b.data.order ?? 0) - (a.data.order ?? 0));
+---
+
+<section id="hero" class="min-h-fit py-20 pt-28 md:pt-32 md:pb-24">
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="flex flex-col gap-12 md:flex-row md:items-center md:gap-16">
+      <div class="flex-shrink-0">
+        <div
+          class="h-48 w-48 overflow-hidden rounded-2xl bg-[var(--color-brand-muted)] md:h-64 md:w-64"
+          aria-hidden="true"
+        >
+          <!-- 首页大图：把照片放到 public/hero-photo.jpg -->
+          <img
+            src="/hero-photo.jpg"
+            alt=""
+            class="h-full w-full object-cover"
+            width="256"
+            height="256"
+          />
+        </div>
+      </div>
+
+      <div class="flex-1 space-y-6">
+        <h1 class="text-3xl tracking-tight text-[var(--text-primary)] md:text-4xl">
+          {tr.hero.name}
+        </h1>
+        <p class="max-w-xl text-lg text-[var(--color-brand)]">
+          {tr.hero.slogan}
+        </p>
+
+        <div class="flex flex-wrap gap-4 text-[var(--text-secondary)]">
+          <a
+            href="mailto:wyiting0123@gmail.com"
+            class="btn-tap inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm hover:bg-[var(--color-brand-muted)]"
+            aria-label="Email"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            wyiting0123@gmail.com
+          </a>
+          <a
+            href="tel:+8617526575850"
+            class="btn-tap inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] px-4 py-2 text-sm hover:bg-[var(--color-brand-muted)]"
+            aria-label="Phone"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            +86 175 2657 5850
+          </a>
+        </div>
+
+        <p class="max-w-2xl text-[var(--text-secondary)] leading-relaxed">
+          {tr.hero.bio}
+        </p>
+
+        {featuredList.length > 0 && (
+          <div class="space-y-3">
+            <p class="text-base font-medium uppercase tracking-wider text-[var(--color-brand)]">
+              {tr.hero.latestTry}
+            </p>
+            <ul class="space-y-2">
+              {featuredList.map((project) => {
+                const title = lang === 'zh' ? (project.data.titleZh ?? project.data.title) : project.data.title;
+                const desc = lang === 'zh' ? (project.data.descriptionZh ?? project.data.description) : project.data.description;
+                return (
+                  <li>
+                    <a
+                      href={`/${lang}/project/${project.slug}`}
+                      class="block rounded-xl border border-[var(--border-color)] bg-white/60 p-4 shadow-sm transition duration-200 hover:shadow-md dark:bg-zinc-800/60"
+                    >
+                      <span class="font-medium text-[var(--text-primary)] hover:underline">{title}</span>
+                      {desc && <p class="mt-1 text-sm text-[var(--text-secondary)]">{desc}</p>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
