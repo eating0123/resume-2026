@@ -43,9 +43,9 @@ function iconSvgHtml(icon: string): string {
 ---
 
 <Layout lang={currentLang} title={`${title} | Wang Yiting`}>
-  <article class="mx-auto max-w-3xl px-6 py-24 pt-32">
-    <header class="mb-10">
-      <h1 class="text-3xl font-bold text-[var(--text-primary)]">{title}</h1>
+  <article class="mx-auto min-w-0 max-w-3xl px-4 py-16 pt-24 md:px-6 md:py-24 md:pt-32">
+    <header class="mb-8 md:mb-10">
+      <h1 class="text-2xl font-bold leading-tight text-[var(--text-primary)] md:text-3xl">{title}</h1>
       {project.data.date && (
         <p class="mt-2 text-sm text-[var(--text-secondary)]">{project.data.date}</p>
       )}
@@ -60,11 +60,11 @@ function iconSvgHtml(icon: string): string {
       )}
     </header>
 
-    {/* Video placeholder / player */}
+    {/* Video placeholder / player — full width, no overflow */}
     {project.data.video?.src && (
-      <div class="mb-8 min-h-[300px] overflow-hidden rounded-xl bg-zinc-900">
+      <div class="mb-6 w-full min-w-0 min-h-[240px] overflow-hidden rounded-xl bg-zinc-900 md:mb-8 md:min-h-[300px]">
         <video
-          class="w-full"
+          class="w-full max-w-full"
           src={project.data.video.src}
           poster={project.data.video.cover || undefined}
           controls
@@ -77,9 +77,9 @@ function iconSvgHtml(icon: string): string {
       </div>
     )}
 
-    {/* Link buttons (3 buttons, responsive) */}
+    {/* Link buttons — wrap on mobile, no overflow */}
     {project.data.links && project.data.links.length > 0 && (
-      <div class="mb-8 flex flex-row flex-wrap gap-3">
+      <div class="mb-6 flex w-full min-w-0 flex-row flex-wrap gap-2 md:mb-8 md:gap-3">
         {project.data.links.map((link, index) => {
           const isPrimary = link.icon === 'rocket' || index === project.data.links!.length - 1;
           return (
@@ -88,7 +88,7 @@ function iconSvgHtml(icon: string): string {
               target="_blank"
               rel="noopener noreferrer"
               class:list={[
-                'inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium transition',
+                'inline-flex min-w-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition md:px-4 md:text-base',
                 isPrimary
                   ? 'border border-[var(--color-brand)]/20 bg-[var(--color-brand)]/10 text-[var(--color-brand)] hover:bg-[var(--color-brand)]/20'
                   : 'border border-[var(--border-color)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--color-brand-muted)]',

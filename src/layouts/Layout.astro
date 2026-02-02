@@ -29,10 +29,10 @@ const searchIndex = await buildSearchIndex();
     <meta name="description" content={description} />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen antialiased">
+  <body class="min-h-screen min-w-0 overflow-x-hidden antialiased">
     <AmbientBackground />
     <Header lang={lang} />
-    <main>
+    <main class="min-w-0">
       <slot />
     </main>
     <Footer lang={lang} />

@@ -15,27 +15,29 @@ const base = lang === 'zh' ? '/zh' : '/en';
 <header
   class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--border-color)]/80 bg-white/40 backdrop-blur-xl backdrop-saturate-150 dark:bg-zinc-900/40"
 >
-  <nav class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4" aria-label="Main">
-    <a href={`${base}#hero`} class="site-name flex items-center gap-3 text-lg font-semibold tracking-tight text-[var(--color-brand)]">
-      <!-- 导航栏小头像：把照片放到 public/nav-avatar.jpg -->
+  <nav class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 md:gap-4 md:px-6 md:py-4" aria-label="Main">
+    <!-- Left: Logo / Title -->
+    <a href={`${base}#hero`} class="site-name flex min-w-0 shrink-0 items-center gap-2 text-[var(--color-brand)] md:gap-3">
       <img
         src="/nav-avatar.jpg"
         alt=""
-        class="h-8 w-8 flex-shrink-0 rounded-full object-cover"
+        class="h-7 w-7 flex-shrink-0 rounded-full object-cover md:h-8 md:w-8"
         width="32"
         height="32"
       />
-      {"Eating's World"}
+      <span class="whitespace-nowrap text-base font-semibold tracking-tight md:text-lg">{"Eating's World"}</span>
     </a>
 
-    <ul class="flex items-center gap-6 text-sm font-bold text-[var(--text-secondary)]" id="nav-links">
-      <li><a href={`${base}#hero`} class="nav-link hover:text-[var(--text-primary)]" data-section="hero">{tr.nav.hero}</a></li>
-      <li><a href={`${base}#resume`} class="nav-link hover:text-[var(--text-primary)]" data-section="resume">{tr.nav.resume}</a></li>
-      <li><a href={`${base}#experience`} class="nav-link hover:text-[var(--text-primary)]" data-section="experience">{tr.nav.experience}</a></li>
-      <li><a href={`${base}#projects`} class="nav-link hover:text-[var(--text-primary)]" data-section="projects">{tr.nav.projects}</a></li>
+    <!-- Desktop: Nav links (hidden on mobile) -->
+    <ul class="hidden items-center gap-6 text-sm font-bold text-[var(--text-secondary)] md:flex" id="nav-links">
+      <li><a href={`${base}#hero`} class="nav-link whitespace-nowrap hover:text-[var(--text-primary)]" data-section="hero">{tr.nav.hero}</a></li>
+      <li><a href={`${base}#resume`} class="nav-link whitespace-nowrap hover:text-[var(--text-primary)]" data-section="resume">{tr.nav.resume}</a></li>
+      <li><a href={`${base}#experience`} class="nav-link whitespace-nowrap hover:text-[var(--text-primary)]" data-section="experience">{tr.nav.experience}</a></li>
+      <li><a href={`${base}#projects`} class="nav-link whitespace-nowrap hover:text-[var(--text-primary)]" data-section="projects">{tr.nav.projects}</a></li>
     </ul>
 
-    <div class="flex items-center gap-3">
+    <!-- Right: Actions (Lang, Theme, Search, Hamburger on mobile) -->
+    <div class="flex shrink-0 items-center gap-2 md:gap-3">
       <!-- 语言切换 -->
       <div class="flex rounded-lg border border-[var(--border-color)] p-0.5">
         <a
@@ -74,9 +76,81 @@ const base = lang === 'zh' ? '/zh' : '/en';
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </MotionButton>
+
+      <!-- Hamburger: visible only on mobile -->
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        class="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)] md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg id="mobile-menu-icon-open" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="mobile-menu-icon-close" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     </div>
   </nav>
+
+  <!-- Mobile menu panel (dropdown below header) -->
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-[var(--border-color)]/80 bg-white/95 backdrop-blur-xl dark:bg-zinc-900/95 md:hidden"
+    aria-hidden="true"
+  >
+    <div class="mx-auto max-w-5xl px-4 py-3">
+      <ul class="flex flex-col gap-1 text-sm font-bold text-[var(--text-secondary)]">
+        <li><a href={`${base}#hero`} class="nav-link mobile-nav-link block whitespace-nowrap rounded-lg px-3 py-2 hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)]" data-section="hero">{tr.nav.hero}</a></li>
+        <li><a href={`${base}#resume`} class="nav-link mobile-nav-link block whitespace-nowrap rounded-lg px-3 py-2 hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)]" data-section="resume">{tr.nav.resume}</a></li>
+        <li><a href={`${base}#experience`} class="nav-link mobile-nav-link block whitespace-nowrap rounded-lg px-3 py-2 hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)]" data-section="experience">{tr.nav.experience}</a></li>
+        <li><a href={`${base}#projects`} class="nav-link mobile-nav-link block whitespace-nowrap rounded-lg px-3 py-2 hover:bg-[var(--color-brand-muted)] hover:text-[var(--text-primary)]" data-section="projects">{tr.nav.projects}</a></li>
+      </ul>
+    </div>
+  </div>
 </header>
+
+<script>
+  (function () {
+    const btn = document.getElementById('mobile-menu-btn');
+    const panel = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('mobile-menu-icon-open');
+    const iconClose = document.getElementById('mobile-menu-icon-close');
+    if (!btn || !panel || !iconOpen || !iconClose) return;
+
+    function openMenu() {
+      panel.classList.remove('hidden');
+      panel.setAttribute('aria-hidden', 'false');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.setAttribute('aria-label', 'Close menu');
+      iconOpen.classList.add('hidden');
+      iconClose.classList.remove('hidden');
+    }
+    function closeMenu() {
+      panel.classList.add('hidden');
+      panel.setAttribute('aria-hidden', 'true');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', 'Open menu');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+    }
+    function toggleMenu() {
+      const isOpen = !panel.classList.contains('hidden');
+      if (isOpen) closeMenu();
+      else openMenu();
+    }
+
+    btn.addEventListener('click', toggleMenu);
+
+    // Close menu when a mobile nav link is clicked (after navigation)
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => setTimeout(closeMenu, 100));
+    });
+  })();
+</script>
 
 <script>
   (function () {

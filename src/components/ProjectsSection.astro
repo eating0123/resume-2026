@@ -14,11 +14,11 @@ const projects = await getCollection('projects');
 const sorted = projects.sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 ---
 
-<section id="projects" class="border-t border-[var(--border-color)] py-20">
-  <div class="mx-auto max-w-5xl px-6">
-    <h2 class="mb-12 text-2xl text-[var(--text-primary)]">{tr.projects.title}</h2>
+<section id="projects" class="border-t border-[var(--border-color)] py-12 md:py-20">
+  <div class="mx-auto max-w-5xl px-4 md:px-6">
+    <h2 class="mb-8 text-xl font-bold text-[var(--text-primary)] md:mb-12 md:text-2xl">{tr.projects.title}</h2>
 
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
       {sorted.map((project) => {
         const title = lang === 'zh' ? (project.data.titleZh ?? project.data.title) : project.data.title;
         const desc = lang === 'zh' ? (project.data.descriptionZh ?? project.data.description) : project.data.description;
@@ -41,7 +41,7 @@ const sorted = projects.sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 9
                 </div>
               )}
             </div>
-            <div class="flex flex-1 flex-col p-5">
+            <div class="flex flex-1 flex-col p-4 md:p-5">
               <h3 class="font-medium text-[var(--text-primary)] group-hover:text-[var(--color-brand)]">
                 {title}
               </h3>

@@ -51,7 +51,7 @@ export const translations = {
     },
     hero: {
       name: '王怡婷',
-      slogan: '以数据驱动决策，用 AI 重塑体验。',
+      slogan: '用 AI 重塑体验。',
       bio: '产品经理，曾就职于多家互联网公司。关注用户增长、数据驱动与 AI 产品。',
       latestTry: '精选作品',
       contact: '联系方式',
